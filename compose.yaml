@@ -1,0 +1,15 @@
+services:
+  dev:
+    build: .
+    volumes:
+      - .:/src
+      - gomod:/go/pkg/mod
+      - gocache:/home/dev/.cache/go-build
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:2525:2525"
+volumes:
+  gomod:
+  gocache:

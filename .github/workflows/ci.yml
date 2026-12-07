@@ -1,0 +1,32 @@
+name: ci
+
+# Runs on pushes to main and on pull requests (pushes to other branches and tags are covered by
+# their pull requests). Everything runs in the dev container, as in local development.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      # Actions are pinned to commits (a tag can be moved); the comment names the release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The container runs as user "dev" (uid 1000), which may differ from the runner's user;
+      # only the directories it writes need to be writable.
+      - run: mkdir -p bin dist && chmod a+w bin dist
+      - run: make image
+      - run: make lint test e2e
+      # Cross-builds linux/arm64 as well as amd64.
+      - run: make dist

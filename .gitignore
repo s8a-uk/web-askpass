@@ -1,0 +1,9 @@
+# Secrets (compose.yaml reads .env)
+.env
+*.env
+*.key
+*.pem
+tunnel-token
+# Build output
+/dist/
+/bin/

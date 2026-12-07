@@ -1,0 +1,24 @@
+# Weekly updates of the GitHub Actions (pinned by commit), the Go image of the dev container
+# (Dockerfile, by version and digest; the release workflow reads its Go version) and go.mod.
+# Pull requests are not merged automatically; CI checks them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week after a release before proposing it: a hijacked release is usually caught by then
+    cooldown:
+      default-days: 7
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

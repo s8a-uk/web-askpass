@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>{{.Title}}</title>
+<style nonce="{{.Nonce}}">
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --terminal-bg: #f1f5f9;
+  --terminal-border: #cbd5e1;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-input: #64748b;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-active: #1e3a8a;
+  --accent-ui: #1d4ed8;
+  --accent-ring: rgba(29, 78, 216, 0.28);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  --st-bg: #f1f5f9;
+  --st-border: #cbd5e1;
+  --st-bar: #64748b;
+  --st-text: #334155;
+  --st-icon: #64748b;
+
+  --ok-bg: #ecfdf5;
+  --ok-border: #a7f3d0;
+  --ok-bar: #059669;
+  --ok-text: #065f46;
+
+  --err-bg: #fef2f2;
+  --err-border: #fecaca;
+  --err-bar: #dc2626;
+  --err-text: #7f1d1d;
+
+  --warn-bg: #fef3c7;
+  --warn-border: #fcd34d;
+  --warn-text: #92400e;
+
+  --badge-bg: #f1f5f9;
+  --badge-border: #cbd5e1;
+  --badge-text: #334155;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0f17;
+    --surface: #131926;
+    --surface-subtle: #182032;
+    --terminal-bg: #0d131f;
+    --terminal-border: #2a364c;
+    --border: #232d42;
+    --border-strong: #334155;
+    --border-input: #64748b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-subtle: #8190a8;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-active: #1e40af;
+    --accent-ui: #60a5fa;
+    --accent-ring: rgba(96, 165, 250, 0.36);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
+
+    --st-bg: #182032;
+    --st-border: #2e3b52;
+    --st-bar: #94a3b8;
+    --st-text: #cbd5e1;
+    --st-icon: #94a3b8;
+
+    --ok-bg: #0c241d;
+    --ok-border: #14533f;
+    --ok-bar: #34d399;
+    --ok-text: #d1fae5;
+
+    --err-bg: #2b1215;
+    --err-border: #7f1d1d;
+    --err-bar: #f87171;
+    --err-text: #fee2e2;
+
+    --warn-bg: #33210b;
+    --warn-border: #854d0e;
+    --warn-text: #fde68a;
+
+    --badge-bg: #1e293b;
+    --badge-border: #334155;
+    --badge-text: #cbd5e1;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.wrap {
+  max-width: 29rem;
+  margin: 0 auto;
+  padding: 1.125rem 1rem calc(2rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+@media (min-width: 480px) {
+  .wrap {
+    padding: 2.25rem 1.25rem 2.5rem;
+  }
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.125rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.brand svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--accent-ui);
+  flex: none;
+}
+
+/* Target identity card (Server + Job) */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow);
+}
+
+.target {
+  padding: 1rem 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.target-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.target-host-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.5rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.target-host-wrap svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--text-subtle);
+  flex: none;
+}
+
+.micro {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-subtle);
+}
+
+#host {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+#label {
+  margin: 0;
+  font-size: 1.3125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* State-specific themes */
+[data-state="waiting"] {
+  --st-bg: #eff6ff;
+  --st-border: #bfdbfe;
+  --st-bar: #1d4ed8;
+  --st-text: #1e3a8a;
+  --st-icon: #1d4ed8;
+}
+[data-state="sent"], [data-state="closed"] {
+  --st-bg: #f8fafc;
+  --st-border: #cbd5e1;
+  --st-bar: #64748b;
+  --st-text: #334155;
+  --st-icon: #64748b;
+}
+[data-state="done-ok"] {
+  --st-bg: #f0fdf4;
+  --st-border: #86efac;
+  --st-bar: #15803d;
+  --st-text: #14532d;
+  --st-icon: #16a34a;
+}
+[data-state="done-err"] {
+  --st-bg: #fef2f2;
+  --st-border: #fecaca;
+  --st-bar: #b91c1c;
+  --st-text: #7f1d1d;
+  --st-icon: #dc2626;
+}
+[data-state="disconnected"] {
+  --st-bg: #fffbeb;
+  --st-border: #fde68a;
+  --st-bar: #b45309;
+  --st-text: #78350f;
+  --st-icon: #d97706;
+}
+[data-state="in-use"] {
+  --st-bg: #f5f3ff;
+  --st-border: #ddd6fe;
+  --st-bar: #6d28d9;
+  --st-text: #4c1d95;
+  --st-icon: #7c3aed;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-state="waiting"] {
+    --st-bg: #132038;
+    --st-border: #1e3a6e;
+    --st-bar: #60a5fa;
+    --st-text: #dbeafe;
+    --st-icon: #60a5fa;
+  }
+  [data-state="sent"], [data-state="closed"] {
+    --st-bg: #182032;
+    --st-border: #2e3b52;
+    --st-bar: #94a3b8;
+    --st-text: #cbd5e1;
+    --st-icon: #94a3b8;
+  }
+  [data-state="done-ok"] {
+    --st-bg: #0d2616;
+    --st-border: #166534;
+    --st-bar: #4ade80;
+    --st-text: #dcfce7;
+    --st-icon: #4ade80;
+  }
+  [data-state="done-err"] {
+    --st-bg: #2b1215;
+    --st-border: #7f1d1d;
+    --st-bar: #f87171;
+    --st-text: #fee2e2;
+    --st-icon: #f87171;
+  }
+  [data-state="disconnected"] {
+    --st-bg: #291c0b;
+    --st-border: #78350f;
+    --st-bar: #fbbf24;
+    --st-text: #fef3c7;
+    --st-icon: #fbbf24;
+  }
+  [data-state="in-use"] {
+    --st-bg: #1f1635;
+    --st-border: #4c1d95;
+    --st-bar: #a78bfa;
+    --st-text: #ede9fe;
+    --st-icon: #a78bfa;
+  }
+}
+
+/* Status banner */
+.status-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 1.05rem 1rem 1.05rem 1.125rem;
+  border-radius: 0.75rem;
+  background: var(--st-bg);
+  border: 1px solid var(--st-border);
+  color: var(--st-text);
+}
+
+.status-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--st-bar);
+}
+
+.status-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.5rem;
+  flex: none;
+  color: var(--st-icon);
+}
+
+.st-ico {
+  display: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.st-dot {
+  display: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 0 4px var(--accent-ring);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-dot { animation: none; }
+}
+
+[data-state="connecting"] .ico-connecting,
+[data-state="idle"] .ico-idle,
+[data-state="sent"] .ico-idle,
+[data-state="waiting"] .ico-waiting,
+[data-state="done-ok"] .ico-done-ok,
+[data-state="closed"] .ico-done-ok,
+[data-state="done-err"] .ico-done-err,
+[data-state="disconnected"] .ico-disconnected,
+[data-state="in-use"] .ico-in-use {
+  display: block;
+}
+
+.status-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+#status {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+  word-break: auto-phrase;
+}
+
+#reason {
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.9;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.btn-secondary {
+  margin-top: 0.5rem;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--st-border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn-secondary:hover {
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--accent-ui);
+  outline-offset: 2px;
+}
+
+/* Message feedback (#msg) */
+#msg {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  padding: 1rem 1rem 1rem 1.125rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+#msg:empty {
+  display: none;
+}
+
+#msg::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--border-strong);
+}
+
+#msg[data-kind="ok"] {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok-text);
+}
+
+#msg[data-kind="ok"]::before {
+  background: var(--ok-bar);
+}
+
+#msg[data-kind="err"] {
+  background: var(--err-bg);
+  border-color: var(--err-border);
+  color: var(--err-text);
+}
+
+#msg[data-kind="err"]::before {
+  background: var(--err-bar);
+}
+
+/* Active input form */
+#form {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem 1.125rem 1.125rem;
+  border-color: var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+#form::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--accent-ui);
+}
+
+.prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.prompt-tags {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border: 1px solid var(--badge-border);
+  background: var(--badge-bg);
+  color: var(--badge-text);
+}
+
+.pill svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex: none;
+}
+
+.pill-retry {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+#prompt {
+  margin: 0;
+  padding: 0.95rem 0.9rem;
+  border-radius: 0.625rem;
+  background: var(--terminal-bg);
+  border: 1px solid var(--terminal-border);
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+#value {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.625rem;
+  border: 1.5px solid var(--border-input); /* 3:1 against the background (WCAG 1.4.11) */
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1rem;
+  line-height: 1.4;
+  appearance: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field[data-secret="true"] #value {
+  padding-right: 3.125rem;
+}
+
+#value:focus {
+  outline: none;
+  border-color: var(--accent-ui);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+#toggle-vis {
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#toggle-vis:hover {
+  color: var(--text);
+  background: var(--surface-subtle);
+}
+
+#toggle-vis:focus-visible {
+  outline: 2px solid var(--accent-ui);
+  outline-offset: -2px;
+}
+
+#toggle-vis svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+#toggle-vis .ico-hide { display: none; }
+#toggle-vis[aria-pressed="true"] .ico-show { display: none; }
+#toggle-vis[aria-pressed="true"] .ico-hide { display: block; }
+
+#send {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+#send:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+#send:active:not(:disabled) {
+  background: var(--accent-active);
+}
+
+#send:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#send:focus-visible {
+  outline: 2px solid var(--accent-ui);
+  outline-offset: 2px;
+}
+
+.form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: var(--text-muted);
+}
+
+.form-foot svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: none;
+}
+
+#expires {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* History section */
+.history-card {
+  padding: 0.9rem 1.125rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+}
+
+.history-title {
+  margin: 0 0 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-subtle);
+}
+
+#history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: item;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+#history li {
+  counter-increment: item;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+#history li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+#history li::before {
+  content: counter(item);
+  flex: none;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-subtle);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#history .hist-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.5rem;
+}
+
+#history small {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-subtle);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.5rem;
+  white-space: nowrap;
+}
+/* Fonts put more space above the letters than below, so text in a padded box sits high.
+   Trim each text box to cap height and baseline so the padding alone sets the spacing. */
+@supports (text-box: trim-both cap alphabetic) {
+  #host, #status, #reason, #msg, #prompt, #send, .btn-secondary, #attempt, #secret-text,
+  #history .hist-body > span, #history small, #history li::before, #expires {
+    text-box: trim-both cap alphabetic;
+  }
+  /* text-box needs a block container: the text-only pill and the counter badge are made blocks */
+  #attempt { display: inline-block; }
+  #history li::before { display: block; height: auto; padding: 0.3rem 0.3rem; text-align: center; }
+}
+/* keep the status icon centered on the (now trimmed) status text */
+.status-banner { align-items: center; }
+</style>
+</head>
+<body>
+<main id="app" class="wrap" data-state="connecting">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <span id="brand">{{.Title}}</span>
+    </div>
+  </header>
+
+  <section id="target" class="card target" hidden aria-labelledby="label">
+    <div class="target-row">
+      <span id="host-label" class="micro"></span>
+      <div class="target-host-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <rect x="2" y="3" width="20" height="7" rx="2"></rect>
+          <rect x="2" y="14" width="20" height="7" rx="2"></rect>
+          <line x1="6" y1="6.5" x2="6.01" y2="6.5"></line>
+          <line x1="6" y1="17.5" x2="6.01" y2="17.5"></line>
+        </svg>
+        <p id="host"></p>
+      </div>
+    </div>
+    <div class="target-row">
+      <span id="job-label" class="micro"></span>
+      <h1 id="label"></h1>
+    </div>
+  </section>
+
+  <section class="status-banner">
+    <div class="status-icon-wrap" aria-hidden="true">
+      <span class="st-dot ico-waiting"></span>
+      <svg class="st-ico ico-connecting ico-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polyline points="12 7 12 12 15 14"></polyline>
+      </svg>
+      <svg class="st-ico ico-done-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polyline points="9 12 11.2 14.2 15.5 9.8"></polyline>
+      </svg>
+      <svg class="st-ico ico-done-err" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <circle cx="12" cy="12" r="9"></circle>
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+      </svg>
+      <svg class="st-ico ico-disconnected" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <svg class="st-ico ico-in-use" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+      </svg>
+    </div>
+    <div class="status-body">
+      <p id="status" aria-live="polite"></p>
+      <p id="reason" aria-live="polite" hidden></p>
+      <button type="button" id="reload" class="btn-secondary" hidden></button>
+    </div>
+  </section>
+
+  <p id="msg" role="status"></p>
+
+  <form id="form" class="card" hidden autocomplete="off">
+    <div class="prompt-head">
+      <span id="prompt-label" class="micro"></span>
+      <div class="prompt-tags">
+        <span id="attempt" class="pill pill-retry" hidden></span>
+        <span id="secret-badge" class="pill" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="secret-text"></span>
+        </span>
+      </div>
+    </div>
+
+    <p id="prompt"></p>
+
+    <div id="field" class="field" data-secret="false">
+      <input id="value" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-labelledby="prompt" aria-describedby="attempt expires" maxlength="1024">
+      <button type="button" id="toggle-vis" hidden aria-pressed="false">
+        <svg class="ico-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <svg class="ico-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+        </svg>
+      </button>
+    </div>
+
+    <button type="submit" id="send"></button>
+
+    <div class="form-foot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polyline points="12 7 12 12 15 14"></polyline>
+      </svg>
+      <small id="expires"></small>
+    </div>
+  </form>
+
+  <section id="history-wrap" class="history-card" hidden aria-labelledby="history-title">
+    <h2 id="history-title" class="history-title"></h2>
+    <ol id="history"></ol>
+  </section>
+</main>
+<script type="application/json" id="text">{{.Text}}</script>
+<script nonce="{{.Nonce}}">
+const T = JSON.parse(document.getElementById("text").textContent), lang = document.documentElement.lang;
+const base = location.pathname, $ = id => document.getElementById(id);
+const fill = (s, a) => s.replace(/%[ds]/, a);
+let v = 0, waitingId = null, justSent = false;
+
+$("host-label").textContent = T["page.host"];
+$("job-label").textContent = T["page.job"];
+$("prompt-label").textContent = T["page.prompt"];
+$("secret-text").textContent = T["page.secret"];
+$("history-title").textContent = T["page.history"];
+$("send").textContent = T["page.send"];
+$("reload").textContent = T["page.reload"];
+$("status").textContent = T["page.status.connecting"];
+
+function setState(st) {
+  $("app").dataset.state = st;
+  $("reload").hidden = st !== "disconnected";
+}
+
+function setMsg(text, kind) {
+  const m = $("msg");
+  m.textContent = text;
+  if (kind) m.dataset.kind = kind;
+  else delete m.dataset.kind;
+  m.setAttribute("role", kind === "err" ? "alert" : "status");
+}
+
+function setMask(secret, shown) {
+  $("value").type = secret && !shown ? "password" : "text";
+  $("field").dataset.secret = secret ? "true" : "false";
+  const btn = $("toggle-vis");
+  btn.hidden = !secret;
+  btn.setAttribute("aria-pressed", shown ? "true" : "false");
+  btn.setAttribute("aria-label", shown ? T["page.hide"] : T["page.show"]);
+}
+
+function stop(text, state) {
+  setState(state);
+  $("status").textContent = text;
+  $("reason").textContent = "";
+  $("reason").hidden = true;
+  $("form").hidden = true;
+  setMsg("");
+}
+
+function render(s) {
+  $("label").textContent = s.label;
+  $("host").textContent = s.host;
+  $("target").hidden = !(s.label || s.host);
+  if (s.label) document.title = s.label + " — " + T["page.title"];
+  const w = s.waiting;
+  const hist = s.history.slice(0, w ? -1 : undefined);
+  $("history").replaceChildren(...hist.map(h => {
+    const li = document.createElement("li");
+    const body = document.createElement("span");
+    body.className = "hist-body";
+    const text = document.createElement("span");
+    text.textContent = h.prompt;
+    body.append(text);
+    if (h.count > 1) {
+      const c = document.createElement("small");
+      c.textContent = fill(T["page.count"], h.count);
+      body.append(c);
+    }
+    if (h.dropped) {
+      const c = document.createElement("small");
+      c.textContent = T["page.dropped"];
+      body.append(c);
+    }
+    li.append(body);
+    return li;
+  }));
+  $("history-wrap").hidden = hist.length === 0;
+  if (s.closed) {
+    justSent = false;
+    setState("closed");
+    $("status").textContent = T["page.closed"];
+    $("reason").textContent = T["page.closed.detail"];
+    $("reason").hidden = false;
+    setMsg("");
+  } else if (s.done) {
+    justSent = false;
+    const r = s.done.reason !== "exit" ? T["page.reason." + s.done.reason] : "";
+    setState(s.done.code === 0 && s.done.reason === "exit" ? "done-ok" : "done-err");
+    $("status").textContent = fill(T["page.done"], s.done.code);
+    $("reason").textContent = r || "";
+    $("reason").hidden = !r;
+    setMsg("");
+  } else {
+    $("reason").textContent = "";
+    $("reason").hidden = true;
+    if (w) {
+      justSent = false;
+      setState("waiting");
+      $("status").textContent = T["page.status.wait"];
+    } else if (justSent) {
+      setState("sent");
+      $("status").textContent = T["page.status.idle"];
+    } else {
+      setState("idle");
+      $("status").textContent = T["page.status.idle"];
+    }
+  }
+  const isNew = w && w.id !== waitingId;
+  if (isNew) {
+    $("prompt").textContent = w.prompt;
+    $("attempt").textContent = w.count > 1 ? fill(T["page.count"], w.count) : "";
+    $("attempt").hidden = w.count <= 1;
+    $("secret-badge").hidden = !w.secret;
+    setMask(w.secret, false);
+    $("value").value = "";
+    $("send").disabled = false;
+    $("expires").textContent = fill(T["page.expires"], new Date(Date.now() + w.expires_in * 1000).toLocaleTimeString(lang));
+    setMsg("");
+  }
+  waitingId = w ? w.id : null;
+  $("form").hidden = !w;
+  if (isNew) $("value").focus();
+}
+
+$("toggle-vis").addEventListener("click", () => {
+  const shown = $("toggle-vis").getAttribute("aria-pressed") !== "true";
+  setMask(true, shown);
+  $("value").focus();
+});
+
+$("reload").addEventListener("click", () => location.reload());
+
+async function loop() {
+  try {
+    const b = await fetch(base + "/session", {method: "POST"});
+    if (b.status === 403) return stop(T["page.in_use"], "in-use");
+    if (b.status !== 204) return stop(T["page.disconnected"], "disconnected");
+    for (;;) {
+      const r = await fetch(base + "/state?v=" + v, {cache: "no-store"});
+      if (r.status !== 200) return stop(T["page.disconnected"], "disconnected");
+      const s = await r.json(); v = s.v; render(s);
+      if (s.done || s.closed) return;
+    }
+  } catch (e) { stop(T["page.disconnected"], "disconnected"); }
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const sentId = waitingId;
+  const body = JSON.stringify({id: sentId, value: $("value").value});
+  $("value").value = "";
+  if ($("field").dataset.secret === "true") setMask(true, false);
+  $("send").disabled = true;
+  let status;
+  try {
+    const r = await fetch(base + "/input", {method: "POST", headers: {"Content-Type": "application/json"}, body});
+    status = r.redirected ? "redirect" : r.status; // a login page after a redirect is not our 200
+  } catch (err) { status = "-"; }
+  $("send").disabled = false;
+  // The long poll may have moved on while this request was in flight: keep a new prompt or the end on screen.
+  if (waitingId !== sentId && !(waitingId === null && $("app").dataset.state === "idle")) return;
+  if (status === 200) {
+    justSent = true;
+    $("form").hidden = true;
+    setState("sent");
+    $("status").textContent = T["page.status.idle"];
+    setMsg(T["page.sent"], "ok");
+  } else if (status === "-" || status === "redirect") { // a redirect: the Access login has expired
+    stop(T["page.disconnected"], "disconnected");
+  } else {
+    setMsg(fill(T["page.send_failed"], status), "err");
+  }
+});
+
+loop();
+</script>
+</body>
+</html>

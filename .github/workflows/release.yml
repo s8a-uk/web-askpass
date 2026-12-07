@@ -1,0 +1,76 @@
+name: release
+
+# Publishes a GitHub release when a tag vX.Y.Z is pushed on main. There is no manual approval:
+# the tag push is the release decision. A tag with a hyphen (v0.1.0-rc1) makes a prerelease.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The only job that may write: it creates the release (contents) and signs the build
+    # provenance of the archives (id-token, attestations).
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      # Actions are pinned to commits (a tag can be moved); the comment names the release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # to check that the tag is on main; the last commit's time stamps the archives
+          persist-credentials: false
+      - name: Check the tag
+        shell: bash
+        run: |
+          # A regular expression, not a glob: the version reaches make and a shell, and a tag name may hold ` ; $ |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "tag is not vX.Y.Z or vX.Y.Z-pre" >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "tag $GITHUB_REF_NAME ($GITHUB_SHA) is not on main" >&2
+            exit 1
+          fi
+      # Only Go: the release build does not use the dev image (no apt, no extra repositories).
+      # It takes the Go version of the Dockerfile, so a Dependabot update of the image updates both.
+      - id: go
+        run: |
+          v=$(sed -n 's/^FROM golang:\([0-9][0-9.]*\)@.*/\1/p' Dockerfile)
+          test -n "$v" || { echo "no Go version in Dockerfile" >&2; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ steps.go.outputs.version }}
+          cache: false
+      - run: go vet ./... && go test ./internal/... ./cmd/...
+      - run: make dist-local VERSION="${GITHUB_REF_NAME#v}"
+      # The URL overrides for tests are built only with -tags askpw_test; make sure none slipped in.
+      - name: Check the archives hold no test-only code
+        shell: bash # with pipefail: a tar that fails must not pass as "not found"
+        run: |
+          for a in dist/*.tar.gz; do
+            if tar -xzOf "$a" --wildcards '*/askpw' | grep -a -q -e ASKPW_ACCESS_CERTS_URL -e ASKPW_CLOUDFLARE_API_URL; then
+              echo "$a was built with test-only code" >&2
+              exit 1
+            fi
+          done
+      # Build provenance (SLSA) for each archive, stored by GitHub; verify with
+      # gh attestation verify <archive> --repo s8a-uk/web-askpass.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.tar.gz
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          prerelease=
+          case "$GITHUB_REF_NAME" in *-*) prerelease=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            --generate-notes $prerelease dist/*.tar.gz dist/SHA256SUMS
