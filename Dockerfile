@@ -1,6 +1,6 @@
 # 開発・テスト用のイメージ（配布はしない）
 # Pinned by version and digest; Dependabot updates both. The release workflow reads the Go version here.
-FROM golang:1.27.3@sha256:e519d3b0a5b285e5aa53ab9eef02bc6bbb9cb04608389b743a136a9ce75f0d1e
+FROM golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a
 RUN apt-get update \
  && apt-get install -y --no-install-recommends sudo openssh-client gcc libc6-dev python3 curl jq ca-certificates make \
  && rm -rf /var/lib/apt/lists/*
